@@ -183,13 +183,16 @@ impl Instance {
     pub(crate) fn from_hal_instance<A: hal::Api>(
         name: String,
         hal_instance: <A as hal::Api>::Instance,
+        flags: wgt::InstanceFlags,
     ) -> Self {
         Self {
             _name: name,
             instance_per_backend: vec![(A::VARIANT, Box::new(hal_instance))],
             requested_backends: A::VARIANT.into(),
             supported_backends: A::VARIANT.into(),
-            flags: wgt::InstanceFlags::default(),
+            // The flags the hal instance was made with (place-99: they were the defaults whatever was asked, so a
+            // release build made through hal kept validating every indirect draw).
+            flags,
             display: None, // TODO: Extract display from HAL instance if available?
         }
     }

@@ -59,10 +59,15 @@ impl fmt::Debug for ContextWgpuCore {
 
 impl ContextWgpuCore {
     pub unsafe fn from_hal_instance<A: hal::Api>(hal_instance: A::Instance) -> Self {
+        unsafe { Self::from_hal_instance_with_flags::<A>(hal_instance, wgt::InstanceFlags::default()) }
+    }
+
+    pub unsafe fn from_hal_instance_with_flags<A: hal::Api>(hal_instance: A::Instance, flags: wgt::InstanceFlags) -> Self {
         Self(unsafe {
-            Arc::new(wgc::global::Global::from_hal_instance::<A>(
+            Arc::new(wgc::global::Global::from_hal_instance_with_flags::<A>(
                 "wgpu",
                 hal_instance,
+                flags,
             ))
         })
     }

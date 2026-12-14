@@ -48,10 +48,19 @@ impl Global {
     ///
     /// Refer to the creation of wgpu-hal Instance for every backend.
     pub unsafe fn from_hal_instance<A: hal::Api>(name: &str, hal_instance: A::Instance) -> Self {
+        unsafe { Self::from_hal_instance_with_flags::<A>(name, hal_instance, wgt::InstanceFlags::default()) }
+    }
+
+    /// As [`Self::from_hal_instance`], with the flags the hal instance was made with.
+    ///
+    /// # Safety
+    ///
+    /// Refer to the creation of wgpu-hal Instance for every backend.
+    pub unsafe fn from_hal_instance_with_flags<A: hal::Api>(name: &str, hal_instance: A::Instance, flags: wgt::InstanceFlags) -> Self {
         profiling::scope!("Global::new");
 
         Self {
-            instance: Instance::from_hal_instance::<A>(name.to_owned(), hal_instance),
+            instance: Instance::from_hal_instance::<A>(name.to_owned(), hal_instance, flags),
             surfaces: Registry::new(),
             hub: Hub::new(),
         }
