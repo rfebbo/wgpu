@@ -340,6 +340,20 @@ impl Instance {
         }
     }
 
+    /// As [`Self::from_hal`], with the [`InstanceFlags`](crate::InstanceFlags) the hal instance was made with (which
+    /// `from_hal` takes as the defaults: in a release build, every indirect draw validated).
+    ///
+    /// # Safety
+    ///
+    /// As [`Self::from_hal`].
+    pub unsafe fn from_hal_with_flags<A: hal::Api>(hal_instance: A::Instance, flags: crate::InstanceFlags) -> Self {
+        Self {
+            inner: unsafe {
+                crate::backend::ContextWgpuCore::from_hal_instance_with_flags::<A>(hal_instance, flags).into()
+            },
+        }
+    }
+
     /// Get the [`wgpu_hal`] instance from this `Instance`.
     ///
     /// Find the Api struct corresponding to the active backend in [`wgpu_hal::api`],
