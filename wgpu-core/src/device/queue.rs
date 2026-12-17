@@ -1781,6 +1781,17 @@ impl Queue {
         let mut size_info = blas.size_info;
         size_info.acceleration_structure_size = size;
 
+        // place99: the build index is taken before `pending_writes`, not after. Presenting (through
+        // `allocate_submission`) and submitting hold `command_indices` while they lock `pending_writes`;
+        // taking them here the other way round deadlocked a frame presented from another thread
+        // against a compaction (2026-12-16).
+        let built_index = {
+            let mut command_indices_lock = device.command_indices.write();
+            command_indices_lock.next_acceleration_structure_build_command_index += 1;
+            NonZeroU64::new(command_indices_lock.next_acceleration_structure_build_command_index)
+                .unwrap()
+        };
+
         let mut pending_writes = self.pending_writes.lock();
         let cmd_buf_raw = pending_writes.activate();
 
@@ -1813,12 +1824,6 @@ impl Queue {
         };
 
         drop(snatch_guard);
-
-        let mut command_indices_lock = device.command_indices.write();
-        command_indices_lock.next_acceleration_structure_build_command_index += 1;
-        let built_index =
-            NonZeroU64::new(command_indices_lock.next_acceleration_structure_build_command_index)
-                .unwrap();
 
         let new_blas = Arc::new(Blas {
             raw: Snatchable::new(raw),
